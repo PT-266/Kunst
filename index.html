@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Drinks</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #0f0f1f, #050509);
+      color: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      background: linear-gradient(90deg, #96caff, #e6d3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 3rem;
+      letter-spacing: 2px;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #96caff; }
+      to { text-shadow: 0 0 20px #e6d3ff, 0 0 30px #96caff; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      width: 90%;
+      max-width: 1000px;
+    }
+
+    .card {
+      position: relative;
+      padding: 2rem;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: conic-gradient(from 180deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: rotate 6s linear infinite;
+    }
+
+    @keyframes rotate {
+      100% { transform: rotate(360deg); }
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 600;
+      font-family: 'Playfair Display', serif;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      animation: floatUp 12s linear infinite;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(100vh) scale(0.5); opacity: 1; }
+      to { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    /* Modal Base */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 600px;
+      width: 80%;
+      text-align: center;
+      position: relative;
+      animation: fadeIn 0.5s ease;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      margin-top: 0;
+      font-size: 2.2rem;
+    }
+
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.6rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    /* Themes with animations */
+    .fog .modal-content {
+      background: linear-gradient(145deg, #dfe4ea, #2f3542);
+      color: #f1f2f6;
+    }
+    .fog .modal-content::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.2), transparent 70%);
+      animation: mist 6s ease-in-out infinite alternate;
+    }
+    @keyframes mist {
+      from { transform: translateX(-20px); }
+      to { transform: translateX(20px); }
+    }
+
+    .storm .modal-content {
+      background: linear-gradient(145deg, #1b1b3a, #3c096c);
+      color: #f8f9fa;
+    }
+    .storm .modal-content::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.6);
+      opacity: 0;
+      animation: lightning 8s infinite;
+    }
+    @keyframes lightning {
+      0%, 97%, 100% { opacity: 0; }
+      98% { opacity: 1; }
+    }
+
+    .snow .modal-content {
+      background: linear-gradient(145deg, #ffffff, #e3f2fd);
+      color: #1a1a1a;
+    }
+    .snow .modal-content::before {
+      content: "❄";
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      font-size: 2rem;
+      opacity: 0.6;
+      animation: snowFall 5s linear infinite;
+    }
+    @keyframes snowFall {
+      from { transform: translateY(0) rotate(0); }
+      to { transform: translateY(500px) rotate(360deg); }
+    }
+
+    .wind .modal-content {
+      background: linear-gradient(145deg, #f1f1f1, #cfd8dc);
+      color: #111;
+    }
+    .wind .modal-content::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(45deg, rgba(0,0,0,0.05) 0 10px, transparent 10px 20px);
+      animation: swirl 10s linear infinite;
+    }
+    @keyframes swirl {
+      0% { background-position: 0 0; }
+      100% { background-position: 200px 200px; }
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Sip the Weather</h1>
+  <div class="grid">
+    <div class="card" data-modal="fog"><h2>Fog</h2></div>
+    <div class="card" data-modal="storm"><h2>Storm</h2></div>
+    <div class="card" data-modal="snow"><h2>Snow</h2></div>
+    <div class="card" data-modal="wind"><h2>Wind</h2></div>
+  </div>
+
+  <!-- Particles -->
+  <div class="particles"></div>
+
+  <!-- Modals -->
+  <div class="modal fog" id="fog">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Fog</h2>
+      <p>A swirl of light grey and misty blue flows through your hair, your eyes glowing with soft, dreamy blue — like dawn hidden behind clouds.</p>
+    </div>
+  </div>
+
+  <div class="modal storm" id="storm">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Storm</h2>
+      <p>The drink crackles in your veins, your hair deepens to midnight black and your eyes ignite crimson, a storm trapped behind your gaze.</p>
+    </div>
+  </div>
+
+  <div class="modal snow" id="snow">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Snow</h2>
+      <p>The first sip turns your hair a glistening white and your eyes a cold silver, as if winter itself decided to live within you.</p>
+    </div>
+  </div>
+
+  <div class="modal wind" id="wind">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Wind</h2>
+      <p>A rush of air and warmth — your hair takes on that golden brown glow and your eyes fade into storm-grey, wild and untamed like the wind itself.</p>
+    </div>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    const closes = document.querySelectorAll('.close');
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        document.getElementById(card.dataset.modal).classList.add('active');
+      });
+    });
+
+    closes.forEach(close => {
+      close.addEventListener('click', () => {
+        close.parentElement.parentElement.classList.remove('active');
+      });
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal')) {
+        e.target.classList.remove('active');
+      }
+    });
+
+    // Generate particles
+    const particlesContainer = document.querySelector('.particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.classList.add('particle');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = 8 + Math.random() * 8 + 's';
+      p.style.opacity = Math.random();
+      particlesContainer.appendChild(p);
+    }
+  </script>
+</body>
+</html>
